@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gillard · Google Ads</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #080a0f;
+      --surface: #0e1117;
+      --surface2: #13171f;
+      --border: rgba(255,255,255,0.06);
+      --glow: #00e5ff;
+      --glow2: #7c3aed;
+      --text: #f0f4ff;
+      --muted: #6b7280;
+      --radius: 18px;
+      --transition: 0.38s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 80px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Atmospheric background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 10%, rgba(0,229,255,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 80% 80%, rgba(124,58,237,0.09) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Noise grain overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── Profile ── */
+    .profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 32px 0 20px;
+      text-align: center;
+    }
+
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--glow), var(--glow2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 26px;
+      color: #fff;
+      box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px rgba(0,229,255,0.25), 0 0 24px rgba(0,229,255,0.15);
+      position: relative;
+    }
+
+    .profile-avatar::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1.5px solid transparent;
+      background: linear-gradient(var(--bg), var(--bg)) padding-box,
+                  linear-gradient(135deg, var(--glow), transparent, var(--glow2)) border-box;
+      animation: spin 6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .profile-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, rgba(0,229,255,0.8));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .profile-bio {
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 280px;
+      line-height: 1.5;
+      font-weight: 300;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), rgba(0,229,255,0.12), var(--border), transparent);
+      margin: 4px 0 24px;
+    }
+
+    /* ── Banner Links ── */
+    .links-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .banner-link {
+      display: block;
+      width: 100%;
+      text-decoration: none;
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+
+      /* Glassmorphism border */
+      background: var(--surface2);
+      box-shadow:
+        0 1px 0 0 rgba(255,255,255,0.04) inset,
+        0 -1px 0 0 rgba(0,0,0,0.3) inset,
+        0 4px 24px rgba(0,0,0,0.4);
+
+      /* Glow border via outline trick */
+      outline: 1.5px solid var(--border);
+      outline-offset: -1.5px;
+
+      transform: translateY(0) scale(1);
+      transition:
+        transform var(--transition),
+        box-shadow var(--transition),
+        outline-color var(--transition);
+
+      /* Staggered entrance */
+      opacity: 0;
+      animation: fadeUp 0.55s ease forwards;
+    }
+
+    .banner-link:nth-child(1) { animation-delay: 0.08s; }
+    .banner-link:nth-child(2) { animation-delay: 0.16s; }
+    .banner-link:nth-child(3) { animation-delay: 0.24s; }
+    .banner-link:nth-child(4) { animation-delay: 0.32s; }
+    .banner-link:nth-child(5) { animation-delay: 0.40s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .banner-link img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      transition: transform var(--transition), filter var(--transition);
+      filter: brightness(0.92) saturate(1.05);
+    }
+
+    /* Shine sweep */
+    .banner-link::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 40%,
+        rgba(255,255,255,0.07) 50%,
+        transparent 60%
+      );
+      transform: translateX(-100%);
+      transition: transform 0.55s ease;
+      z-index: 2;
+      border-radius: var(--radius);
+      pointer-events: none;
+    }
+
+    /* Bottom glow bar */
+    .banner-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      width: 80%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glow), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+      z-index: 3;
+    }
+
+    /* ── Hover State ── */
+    .banner-link:hover {
+      transform: translateY(-4px) scale(1.012);
+      outline-color: rgba(0,229,255,0.35);
+      box-shadow:
+        0 1px 0 0 rgba(255,255,255,0.06) inset,
+        0 -1px 0 0 rgba(0,0,0,0.3) inset,
+        0 12px 40px rgba(0,0,0,0.5),
+        0 0 28px rgba(0,229,255,0.12);
+    }
+
+    .banner-link:hover img {
+      transform: scale(1.025);
+      filter: brightness(1) saturate(1.15);
+    }
+
+    .banner-link:hover::before {
+      transform: translateX(100%);
+    }
+
+    .banner-link:hover::after {
+      opacity: 1;
+    }
+
+    /* ── Active / Click ── */
+    .banner-link:active {
+      transform: translateY(-1px) scale(0.998);
+      transition-duration: 0.1s;
+    }
+
+    /* ── Instagram CTA ── */
+    .cta-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeUp 0.55s ease 0.52s forwards;
+    }
+
+    .cta-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .instagram-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 17px 28px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+      color: #fff;
+      overflow: hidden;
+      isolation: isolate;
+
+      /* Gradient base */
+      background: linear-gradient(110deg, #6a11cb 0%, #c0392b 50%, #f7971e 100%);
+      background-size: 220% 220%;
+      background-position: 0% 0%;
+
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.12) inset,
+        0 -2px 0 rgba(0,0,0,0.25) inset,
+        0 6px 32px rgba(192,57,43,0.3),
+        0 2px 8px rgba(0,0,0,0.4);
+
+      transition:
+        transform 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+        box-shadow 0.4s cubic-bezier(0.23, 1, 0.32, 1),
+        background-position 0.6s ease;
+    }
+
+    /* Animated gradient orb behind */
+    .instagram-btn::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 18px;
+      background: linear-gradient(110deg, #f7971e, #c0392b, #6a11cb, #f7971e);
+      background-size: 300% 300%;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      animation: gradShift 3s ease infinite;
+    }
+
+    @keyframes gradShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Shine sweep on hover */
+    .instagram-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.18),
+        transparent
+      );
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+
+    .instagram-btn:hover {
+      transform: translateY(-4px) scale(1.012);
+      background-position: 100% 100%;
+      box-shadow:
+        0 2px 0 rgba(255,255,255,0.15) inset,
+        0 -2px 0 rgba(0,0,0,0.3) inset,
+        0 16px 48px rgba(192,57,43,0.45),
+        0 4px 16px rgba(0,0,0,0.5);
+    }
+
+    .instagram-btn:hover::before {
+      opacity: 1;
+    }
+
+    .instagram-btn:hover::after {
+      left: 130%;
+    }
+
+    .instagram-btn:active {
+      transform: translateY(-1px) scale(1.004);
+      transition-duration: 0.1s;
+    }
+
+    .instagram-btn svg {
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.3));
+      transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .instagram-btn:hover svg {
+      transform: rotate(8deg) scale(1.15);
+    }
+
+    .btn-text {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeUp 0.5s ease 0.6s forwards;
+    }
+
+    .footer-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .footer-dots span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: 0.4;
+    }
+
+    .footer-dots span:nth-child(2) {
+      background: var(--glow);
+      opacity: 0.6;
+    }
+
+    .footer-text {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      font-weight: 300;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+
+
+
+    <!-- Profile -->
+    <div class="profile">
+      <div class="profile-avatar">
+        <img src="assets/gillard.jpg" alt="Gillard" style="width:72px;height:72px;object-fit:cover;border-radius:50%;display:block;position:relative;z-index:1;" />
+      </div>
+      <div class="profile-name">Gillard</div>
+      <div class="profile-bio">Especialista em Google Ads · Tráfego pago que converte de verdade</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Banner Links -->
+    <div class="links-list">
+
+      <a class="banner-link" href="#" target="_blank" rel="noopener">
+        <img src="assets/midropads.jpeg" alt="Mi Drop Ads" />
+      </a>
+
+      <a class="banner-link" href="https://pay.kiwify.com.br/YPRAvmc" target="_blank" rel="noopener">
+        <img src="assets/mcdropads.jpeg" alt="MC Drop Ads" />
+      </a>
+
+      <a class="banner-link" href="https://pay.cakto.com.br/puyx6dk_819352" target="_blank" rel="noopener">
+        <img src="assets/dropads.jpeg" alt="Drop Ads" />
+      </a>
+
+      <a class="banner-link" href="https://chat.whatsapp.com/DFLKfT2Xjzz5ewieJudmqZ?mode=gi_t" target="_blank" rel="noopener">
+        <img src="assets/conexaodrop.jpeg" alt="Conexão Drop" />
+      </a>
+
+      <a class="banner-link" href="https://kiwify.app/9xvJQPc?afid=MAuXbSe5" target="_blank" rel="noopener">
+        <img src="assets/flowborder.jpeg" alt="Flow Border" />
+      </a>
+
+    </div>
+
+    <!-- Instagram CTA -->
+    <div class="cta-wrap">
+      <span class="cta-label">Me siga nas redes</span>
+      <a href="https://www.instagram.com/gilliardf42/" target="_blank" rel="noopener" class="instagram-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="btn-text">Voltar para o Instagram</span>
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-dots">
+        <span></span><span></span><span></span>
+      </div>
+      <span class="footer-text">Gillard · Google Ads Specialist</span>
+    </div>
+
+  </div>
+</body>
+</html>
